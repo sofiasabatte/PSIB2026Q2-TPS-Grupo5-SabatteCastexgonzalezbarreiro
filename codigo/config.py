@@ -40,6 +40,10 @@ N_TRAMOS_ESPECTRO = 6        # tramos de 5 min repartidos en las 24 h
 
 # --- Preprocesado (etapa 3) ------------------------------------------------
 PASABANDA_HZ = (0.5, 40)     # 0,5 Hz: deriva (AHA, Kligfield 2007). 40 Hz: EMG / alta frecuencia
+PASABANDA_WAVELET_HZ = (0.5, 50)  # filtro del ECG para la SWT (etapa wavelet del final): el mismo
+                                  # que usa el metodo adaptado (Asgari et al. 2015, sec. 2.1.1). 0,5 Hz:
+                                  # AHA (Kligfield 2007). El Holter grabo a 125 Hz: no hay contenido > 62,5 Hz.
+                                  # El pipeline de RR (etapas 2-6) sigue con PASABANDA_HZ, ya validado.
 NOTCH_HZ = None              # poner 50 o 60 SOLO si el espectro (etapa 2) muestra el pico de red
 VENTANA_CALIDAD_S = 10       # largo de ventana para los indices de calidad
 UMBRAL_BSQI = 0.8            # bSQI = acuerdo Pan-Tompkins vs xqrs (Li et al. 2008). Valor inicial
