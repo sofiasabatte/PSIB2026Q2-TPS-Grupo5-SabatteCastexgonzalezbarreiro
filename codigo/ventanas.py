@@ -1,6 +1,3 @@
-# =============================================================================
-# RESPONSABLE: Juani
-# =============================================================================
 # ETAPA 2 DEL FINAL: ventanas de 60 RR "como vienen"
 #
 # Que hace: corta la serie RR de cada registro en ventanas de 60 intervalos

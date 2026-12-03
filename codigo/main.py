@@ -1,6 +1,3 @@
-# =============================================================================
-# RESPONSABLE: Juani
-# =============================================================================
 # MAIN: corre todo el analisis del final, de punta a punta, en orden.
 #
 # Que hace: llama a cada etapa como un script aparte (igual que correr_todo.py),
@@ -8,14 +5,14 @@
 #
 #   0. seleccion        registros con anotaciones            (codigo/seleccion.py)
 #   1. pipeline_rr      espectro, preprocesado, QRS, serie RR (codigo/correr_todo.py)
-#   2. ventanas         ventanas de 60 RR "como vienen"       (codigo/ventanas.py)       Juani
-#   3. folds            folds por sujeto (GroupKFold)         (codigo/folds.py)          Juani
-#   4. features_hrv     features HRV por ventana              (codigo/features_hrv.py)   Juani
-#   5. wavelet          SWT sobre el ECG (Asgari 2015)        (codigo/wavelet_ecg.py)    Pili
-#   6. dash             linea de base: regla de Dash          (codigo/dash_baseline.py)  Sofi
-#   7. svm              Modelo 1: SVM RBF                     (codigo/modelo_svm.py)     Pili
-#   8. cnn_lstm         Modelo 2: CNN-LSTM (Andersen 2019)    (codigo/modelo_cnn_lstm.py) Sofi
-#   9. evaluar          metricas y comparacion de modelos     (codigo/evaluar.py)        Juani
+#   2. ventanas         ventanas de 60 RR "como vienen"       (codigo/ventanas.py)
+#   3. folds            folds por sujeto (GroupKFold)         (codigo/folds.py)
+#   4. features_hrv     features HRV por ventana              (codigo/features_hrv.py)
+#   5. wavelet          SWT sobre el ECG (Asgari 2015)        (codigo/wavelet_ecg.py)
+#   6. dash             linea de base: regla de Dash          (codigo/dash_baseline.py)
+#   7. svm              Modelo 1: SVM RBF                     (codigo/modelo_svm.py)
+#   8. cnn_lstm         Modelo 2: CNN-LSTM (Andersen 2019)    (codigo/modelo_cnn_lstm.py)
+#   9. evaluar          metricas y comparacion de modelos     (codigo/evaluar.py)
 #
 # Cada etapa se saltea si su salida ya existe (para no repetir calculos largos,
 # como el pipeline del ECG, que tarda entre 25 y 50 min). Con --forzar se

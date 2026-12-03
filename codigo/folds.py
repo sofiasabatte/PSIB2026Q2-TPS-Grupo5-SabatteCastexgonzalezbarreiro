@@ -1,6 +1,3 @@
-# =============================================================================
-# RESPONSABLE: Juani
-# =============================================================================
 # ETAPA 3 DEL FINAL: folds por sujeto
 #
 # Que hace: reparte los sujetos en 5 folds (0-4). Todas las ventanas de un
