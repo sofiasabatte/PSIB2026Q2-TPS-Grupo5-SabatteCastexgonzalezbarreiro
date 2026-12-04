@@ -29,6 +29,7 @@ Cómo correrlo (desde la raíz del repo, con el entorno tp_senales):
 """
 import argparse
 import copy
+import json
 import os
 import time
 
@@ -43,14 +44,18 @@ DIR = os.path.join("resultados", "final")
 DIR_PRED = os.path.join(DIR, "predicciones")
 DIR_MOD = os.path.join(DIR, "modelos")
 
-# Hiperparámetros de Andersen et al. (2019); el tamaño de lote y la paciencia son nuestros.
-LR = 0.0013
+# Hiperparámetros de Andersen et al. (2019); la paciencia y la fracción de validación son nuestras.
 MOMENTUM = 0.99
-WEIGHT_DECAY = 1.7e-5
-DROPOUT = 0.2
+# Valores de Andersen et al. (2019); la búsqueda de hiperparámetros parte de acá.
+HP_PAPER = dict(lr=0.0013, wd=1.7e-5, dropout=0.2, f1=60, f2=80, k1=5, k2=3, unidades=100, lote=256)
+ENTEROS = ("f1", "f2", "k1", "k2", "unidades", "lote")
+# Espacio de búsqueda (búsqueda aleatoria, se elige por la pérdida de validación)
+# El espacio es amplio a propósito: no se acota de entrada, se explora con búsqueda aleatoria.
+ESPACIO = dict(lr=[0.0003, 0.0013, 0.003, 0.01, 0.03], wd=[0.0, 1.7e-5, 1e-4, 1e-3],
+               dropout=[0.0, 0.2, 0.4, 0.5], f1=[16, 32, 60, 100], f2=[32, 48, 80, 128],
+               k1=[3, 5, 7, 9], k2=[3, 5, 7], unidades=[32, 50, 100, 150, 200], lote=[128, 256, 512])
 MAX_EPOCAS = 50
 PACIENCIA = 5
-LOTE = 256
 FRAC_VAL = 0.15          # fracción de sujetos de train que se reserva para validación
 RR_MIN, RR_MAX = 0.2, 2.5    # s; recorte de los RR extremos (hay ventanas con RR de hasta 1211 s)
 SEMILLA = 0
@@ -59,14 +64,16 @@ SEMILLA = 0
 class CnnLstm(nn.Module):
     """Entrada (lote, 60, 1) -> probabilidad de FA (se devuelve el logit)."""
 
-    def __init__(self):
+    def __init__(self, hp=None):
         super().__init__()
-        self.conv1 = nn.Conv1d(1, 60, kernel_size=5)
-        self.conv2 = nn.Conv1d(60, 80, kernel_size=3)
+        hp = {**HP_PAPER, **(hp or {})}
+        hp = {k: (int(v) if k in ENTEROS else v) for k, v in hp.items()}
+        self.conv1 = nn.Conv1d(1, hp["f1"], kernel_size=hp["k1"])
+        self.conv2 = nn.Conv1d(hp["f1"], hp["f2"], kernel_size=hp["k2"])
         self.pool = nn.MaxPool1d(2)
-        self.lstm = nn.LSTM(80, 100, batch_first=True, bidirectional=True)
-        self.drop = nn.Dropout(DROPOUT)
-        self.salida = nn.Linear(200, 1)
+        self.lstm = nn.LSTM(hp["f2"], hp["unidades"], batch_first=True, bidirectional=True)
+        self.drop = nn.Dropout(hp["dropout"])
+        self.salida = nn.Linear(2 * hp["unidades"], 1)
 
     def forward(self, x):                      # x: (lote, 60)
         h = x.unsqueeze(1)                     # (lote, 1, 60)
@@ -161,7 +168,8 @@ def metricas(score, y, umbral=0.5):
             "Exactitud": (vp + vn) / len(y)}
 
 
-def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng):
+def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng, hp=None, verboso=True):
+    hp = {**HP_PAPER, **(hp or {})}
     es_test = (df["fold"] == k).values
     suj_val = separar_validacion(df.loc[~es_test, "sujeto"].unique(), rng)
     es_val = df["sujeto"].isin(suj_val).values & ~es_test
@@ -169,20 +177,20 @@ def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng):
     mu, sd = X[es_tr].mean(), X[es_tr].std()
     Z = (X - mu) / sd
     Xtr, ytr, Xva, yva = Z[es_tr], y[es_tr], Z[es_val], y[es_val]
-    print(f"fold {k}: train {len(Xtr)} ({ytr.mean():.3f} FA), val {len(Xva)} ({len(suj_val)} sujetos), "
+    if verboso: print(f"fold {k}: train {len(Xtr)} ({ytr.mean():.3f} FA), val {len(Xva)} ({len(suj_val)} sujetos), "
           f"test {es_test.sum()} | mu {mu:.3f} s, sd {sd:.3f} s")
 
-    modelo = CnnLstm().to(disp)
+    modelo = CnnLstm(hp).to(disp)
     pos_peso = torch.tensor((1 - ytr.mean()) / ytr.mean(), dtype=torch.float32, device=disp)
     crit = nn.BCEWithLogitsLoss(pos_weight=pos_peso)
-    opt = torch.optim.SGD(modelo.parameters(), lr=LR, momentum=MOMENTUM, nesterov=True,
-                          weight_decay=WEIGHT_DECAY)
+    opt = torch.optim.SGD(modelo.parameters(), lr=hp["lr"], momentum=MOMENTUM, nesterov=True,
+                          weight_decay=hp["wd"])
     mejor, mejor_estado, sin_mejora = float("inf"), None, 0
     for ep in range(1, max_epocas + 1):
         t0 = time.time()
         modelo.train()
         tot, n = 0.0, 0
-        for xb, yb in lotes(Xtr, ytr, LOTE, True, rng):
+        for xb, yb in lotes(Xtr, ytr, int(hp["lote"]), True, rng):
             xb, yb = torch.from_numpy(xb).to(disp), torch.from_numpy(yb).to(disp)
             opt.zero_grad()
             perd = crit(modelo(xb), yb)
@@ -192,16 +200,51 @@ def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng):
             n += len(xb)
         l_tr, l_va = tot / n, perdida_media(modelo, Xva, yva, crit, disp)
         historial.append(dict(fold=k, epoca=ep, loss_train=l_tr, loss_val=l_va))
-        print(f"  época {ep:2d}  train {l_tr:.4f}  val {l_va:.4f}  ({time.time() - t0:.0f} s)")
+        if verboso: print(f"  época {ep:2d}  train {l_tr:.4f}  val {l_va:.4f}  ({time.time() - t0:.0f} s)")
         if l_va < mejor - 1e-4:
             mejor, mejor_estado, sin_mejora = l_va, copy.deepcopy(modelo.state_dict()), 0
         else:
             sin_mejora += 1
             if sin_mejora >= PACIENCIA:
-                print(f"  parada anticipada en la época {ep} (mejor val {mejor:.4f})")
+                if verboso: print(f"  parada anticipada en la época {ep} (mejor val {mejor:.4f})")
                 break
     modelo.load_state_dict(mejor_estado)
-    return modelo, Z[es_test], es_test
+    auc_val = auc(predecir(modelo, Xva, disp), yva)
+    return modelo, Z[es_test], es_test, mejor, auc_val
+
+
+def busqueda(n, folds, df, X, y, disp, max_epocas):
+    """Búsqueda aleatoria: n configuraciones, cada una en todos los folds. Se ranquea por la
+    pérdida de validación (sujetos reservados dentro del train); el test no se usa."""
+    r = np.random.default_rng(SEMILLA + 1)
+    configs = [dict(HP_PAPER)]                       # la primera es la del paper
+    while len(configs) < n:
+        c = {k: v[int(r.integers(len(v)))] for k, v in ESPACIO.items()}
+        if c not in configs:
+            configs.append(c)
+    filas = []
+    for i, c in enumerate(configs):
+        t0 = time.time()
+        res = []
+        for k in folds:
+            torch.manual_seed(SEMILLA)
+            rng = np.random.default_rng(SEMILLA)
+            _, _, _, l_va, a_va = entrenar_fold(k, df, X, y, disp, max_epocas, [], rng, c, verboso=False)
+            res.append((l_va, a_va))
+        fila = dict(config=i, **c, loss_val=np.mean([a for a, _ in res]), auc_val=np.mean([b for _, b in res]))
+        filas.append(fila)
+        print(f"config {i}: loss val {fila['loss_val']:.4f}  AUC val {fila['auc_val']:.4f}  {c}  ({time.time() - t0:.0f} s)", flush=True)
+        os.makedirs(DIR, exist_ok=True)       # se guarda en cada vuelta: si se corta, no se pierde lo hecho
+        pd.DataFrame(filas).sort_values("loss_val").to_csv(os.path.join(DIR, "cnn_lstm_busqueda.csv"), index=False)
+    T = pd.DataFrame(filas).sort_values("loss_val")
+    os.makedirs(DIR, exist_ok=True)
+    T.to_csv(os.path.join(DIR, "cnn_lstm_busqueda.csv"), index=False)
+    mejor = {k: (v.item() if hasattr(v, "item") else v) for k, v in T.iloc[0][list(HP_PAPER)].items()}
+    with open(os.path.join(DIR, "cnn_lstm_mejor_hp.json"), "w") as f:
+        json.dump(mejor, f, indent=1)
+    print("\nmejor configuración (por pérdida de validación):", mejor)
+    print("guardada en resultados/final/cnn_lstm_mejor_hp.json; para el entrenamiento final:")
+    print("  python codigo/modelo_cnn_lstm.py --hp resultados/final/cnn_lstm_mejor_hp.json")
 
 
 def main():
@@ -210,7 +253,15 @@ def main():
     ap.add_argument("--prueba", action="store_true", help="prueba rápida: 1 fold, pocas ventanas, 2 épocas, no escribe")
     ap.add_argument("--cpu", action="store_true", help="forzar CPU")
     ap.add_argument("--max-epocas", type=int, default=MAX_EPOCAS)
+    ap.add_argument("--busqueda", type=int, default=0, metavar="N",
+                    help="búsqueda aleatoria de hiperparámetros con N configuraciones (elige por validación; no mira el test)")
+    ap.add_argument("--hp", default=None, help="JSON con hiperparámetros elegidos por la búsqueda")
     a = ap.parse_args()
+    hp = dict(HP_PAPER)
+    if a.hp:
+        with open(a.hp) as f:
+            hp.update(json.load(f))
+        print("hiperparámetros:", hp)
 
     torch.manual_seed(SEMILLA)
     rng = np.random.default_rng(SEMILLA)
@@ -226,9 +277,13 @@ def main():
     elif a.folds:
         folds = a.folds
 
+    if a.busqueda:
+        busqueda(a.busqueda, folds, df, X, y, disp, a.max_epocas)
+        return
+
     historial, preds, metr = [], [], []
     for k in folds:
-        modelo, Zte, es_test = entrenar_fold(k, df, X, y, disp, a.max_epocas, historial, rng)
+        modelo, Zte, es_test, _, _ = entrenar_fold(k, df, X, y, disp, a.max_epocas, historial, rng, hp)
         score = predecir(modelo, Zte, disp)
         yk = y[es_test]
         m = metricas(score, yk)
