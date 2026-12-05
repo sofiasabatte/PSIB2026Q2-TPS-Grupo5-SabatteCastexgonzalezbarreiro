@@ -22,6 +22,7 @@
 # Que entra: resultados/final/ventanas.csv, features_hrv.csv, folds.csv y
 #            predicciones/<modelo>.csv (id_ventana, fold, y_true, score, y_pred)
 # Que sale:  resultados/final/evaluacion/*.csv y resultados/final/figuras/evaluacion_*.png
+#            (las *_presentacion.png son versiones con letra grande para las diapositivas)
 #
 # Como correrlo (desde la carpeta principal del repo):
 #   python codigo/evaluar.py
@@ -273,6 +274,54 @@ def figura_errores(por_ritmo, trans, fc, nombres):
     plt.close(fig)
 
 
+def figuras_presentacion(conf, por_ritmo, fc, d, pred, score, nombres, score_dash):
+    """Versiones con letra grande para las diapositivas 24 a 26 (se leen desde el fondo del aula)."""
+    plt.rcParams.update({"font.size": 20})
+    sin_pub = [m for m in nombres if m != "Dash publicada"]
+    g = conf[conf.fold == "global"].set_index("modelo").loc[sin_pub]
+    corto = {m: m.replace("Umbral CoSEn (avance)", "Umbral CoSEn").replace("Dash recalibrada", "Dash")
+             .replace("CNN-LSTM (hp de Andersen)", "CNN-LSTM").replace("CNN-LSTM (búsqueda de hp)", "CNN-LSTM\n(búsqueda)")
+             .replace("SVM sin wavelet", "SVM\nsin wavelet") for m in nombres}
+    fig, ax = plt.subplots(figsize=(16, 6.5))
+    metr = ["Se", "Esp", "VPP", "F1"]
+    x = np.arange(len(sin_pub)); w = 0.2
+    for i, mt in enumerate(metr):
+        b = ax.bar(x + (i - 1.5) * w, g[mt].values, w, label=mt)
+        ax.bar_label(b, fmt="%.2f", fontsize=13, padding=2)
+    ax.set_xticks(x, [corto[m] for m in sin_pub]); ax.set_ylim(0.6, 1.0); ax.set_ylabel("valor")
+    ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.15), frameon=False)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "evaluacion_metricas_presentacion.png"), dpi=150); plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(11, 7.5))
+    y = d["y"].values
+    for m in sin_pub:
+        if m in BINARIOS:
+            s = score_dash[m]
+            u = np.unique(np.quantile(s[s > -1], np.linspace(0, 1, 201)))
+            ax.plot([(s[~y] >= v).mean() for v in u], [(s[y] >= v).mean() for v in u], "--", lw=4, label=f"{corto[m]} (sin AUC)")
+        else:
+            u, se, esp = ru.curva_roc(score[m], y)
+            ax.plot(1 - esp, se, lw=4, label=f"{corto[m]} (AUC {ru.auc(score[m], y):.2f})".replace("\n", " "))
+    ax.set(xlim=(0, 0.3), ylim=(0.6, 1.0), xlabel="1 − especificidad", ylabel="sensibilidad")
+    ax.legend(loc="lower right", fontsize=17)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "evaluacion_roc_presentacion.png"), dpi=150); plt.close(fig)
+
+    fig, ax = plt.subplots(1, 2, figsize=(17, 6.5))
+    ritmos = [r for r in ["sinusal", "aleteo", "taquicardia_auricular", "FA"] if r in set(por_ritmo.ritmo)]
+    pr = por_ritmo.pivot(index="ritmo", columns="modelo", values="pred_FA").loc[ritmos, sin_pub]
+    pr.index = [r.replace("taquicardia_auricular", "taquicardia\nauricular") for r in pr.index]
+    pr.columns = [corto[c].replace("\n", " ") for c in pr.columns]
+    pr.plot.bar(ax=ax[0], width=0.8, rot=0, legend=False)
+    ax[0].set(ylabel="predicho como FA", ylim=(0, 1), title="Según el ritmo anotado", xlabel="")
+    for m in sin_pub:
+        q = fc[(fc.modelo == m) & (fc.clase == "noFA")]
+        ax[1].plot(q.banda_fc.astype(str), q.error, "o-", lw=3, ms=9, label=corto[m].replace("\n", " "))
+    ax[1].set(xlabel="frecuencia cardíaca (lpm)", ylabel="falsos positivos", title="Ventanas sin FA, según la frecuencia")
+    ax[1].legend(fontsize=15)
+    fig.tight_layout(); fig.savefig(os.path.join(FIG, "evaluacion_errores_presentacion.png"), dpi=150); plt.close(fig)
+    plt.rcParams.update(plt.rcParamsDefault)
+
+
 def main():
     os.makedirs(SALIDA, exist_ok=True)
     os.makedirs(FIG, exist_ok=True)
@@ -317,6 +366,7 @@ def main():
     fc.to_csv(os.path.join(SALIDA, "errores_por_frecuencia.csv"), index=False)
     suj.to_csv(os.path.join(SALIDA, "errores_por_sujeto.csv"), index=False)
     figura_errores(por_ritmo, trans, fc, nombres)
+    figuras_presentacion(conf, por_ritmo, fc, d, pred, score, nombres, puntaje_dash(d))
     print("\nPredicho FA por ritmo:\n" + por_ritmo.pivot(index="ritmo", columns="modelo", values="pred_FA")[nombres].round(3).to_string())
     print("\nFracción de los FP por ritmo:\n" + por_ritmo.pivot(index="ritmo", columns="modelo", values="frac_de_los_FP")[nombres].round(3).to_string())
     print("\nError por tipo de ventana:\n" + trans.pivot(index="tipo", columns="modelo", values="error")[nombres].round(3).to_string())
