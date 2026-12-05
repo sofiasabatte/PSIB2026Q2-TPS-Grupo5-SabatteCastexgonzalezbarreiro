@@ -175,8 +175,12 @@ def wilcoxon_pares(ps, nombres):
 
 
 def figura_confusion(conf, nombres):
-    fig, ax = plt.subplots(1, len(nombres), figsize=(4.2 * len(nombres), 4.3))
-    for a, m in zip(np.atleast_1d(ax), nombres):
+    ncol = min(3, len(nombres))                 # en filas de a 3 para que se lea a ancho de página
+    nfil = int(np.ceil(len(nombres) / ncol))
+    fig, ax = plt.subplots(nfil, ncol, figsize=(4.2 * ncol, 4.3 * nfil), squeeze=False)
+    for a in ax.flat[len(nombres):]:
+        a.axis("off")
+    for a, m in zip(ax.flat, nombres):
         r = conf[(conf.modelo == m) & (conf.fold == "global")].iloc[0]
         cm = np.array([[r.TN, r.FP], [r.FN, r.TP]])
         pct = cm / cm.sum(axis=1, keepdims=True)
