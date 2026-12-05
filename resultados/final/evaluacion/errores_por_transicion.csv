@@ -11,11 +11,11 @@ Dash recalibrada,"mixta, etiqueta FA",628,0.3057324840764331
 Dash recalibrada,"mixta, etiqueta no-FA",475,0.3178947368421053
 Dash recalibrada,pura FA,40075,0.11480973175296319
 Dash recalibrada,pura no-FA,129311,0.08671342731863492
-CNN-LSTM,"mixta, etiqueta FA",628,0.16719745222929935
-CNN-LSTM,"mixta, etiqueta no-FA",475,0.45052631578947366
-CNN-LSTM,pura FA,40075,0.08079850280723644
-CNN-LSTM,pura no-FA,129311,0.0932867273472481
-CNN-LSTM (búsqueda hp),"mixta, etiqueta FA",628,0.160828025477707
-CNN-LSTM (búsqueda hp),"mixta, etiqueta no-FA",475,0.44842105263157894
-CNN-LSTM (búsqueda hp),pura FA,40075,0.08568933250155958
-CNN-LSTM (búsqueda hp),pura no-FA,129311,0.10330134327319408
+CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.16719745222929935
+CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.45052631578947366
+CNN-LSTM (hp de Andersen),pura FA,40075,0.08079850280723644
+CNN-LSTM (hp de Andersen),pura no-FA,129311,0.0932867273472481
+CNN-LSTM (búsqueda de hp),"mixta, etiqueta FA",628,0.160828025477707
+CNN-LSTM (búsqueda de hp),"mixta, etiqueta no-FA",475,0.44842105263157894
+CNN-LSTM (búsqueda de hp),pura FA,40075,0.08568933250155958
+CNN-LSTM (búsqueda de hp),pura no-FA,129311,0.10330134327319408

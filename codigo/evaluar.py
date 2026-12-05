@@ -7,6 +7,8 @@
 #      con Youden en los 4 folds de train y aplicado al fold de test (roc_umbral.py).
 #   2. Metricas globales y por fold de cada modelo: matriz de confusion, exactitud,
 #      sensibilidad, especificidad, VPP, VPN y F1; AUC solo para los que dan un puntaje.
+#      La CNN-LSTM va dos veces: con los hiperparametros de Andersen et al. (2019) y con
+#      los de la busqueda de Sofi (elegidos en validacion); se informan las dos.
 #      Dash es binaria: en la ROC va, como en la Fig. 3a de Dash et al. (2009), la curva
 #      que sale de variar solo el umbral de Shannon con los umbrales de nRMSSD y TPR fijos
 #      (curva parcial, sin AUC comparable).
@@ -52,8 +54,8 @@ MODELOS = {
     "Dash recalibrada": os.path.join(PRED, "dash.csv"),
     "SVM": os.path.join(PRED, "svm.csv"),
     "SVM sin wavelet": os.path.join(PRED, "svm_sin_wavelet.csv"),
-    "CNN-LSTM": os.path.join(PRED, "cnn_lstm.csv"),
-    "CNN-LSTM (búsqueda hp)": os.path.join(FINAL, "cnn_lstm_busqueda_hp", "cnn_lstm.csv"),
+    "CNN-LSTM (hp de Andersen)": os.path.join(PRED, "cnn_lstm.csv"),
+    "CNN-LSTM (búsqueda de hp)": os.path.join(FINAL, "cnn_lstm_busqueda_hp", "cnn_lstm.csv"),
 }
 BINARIOS = {"Dash publicada", "Dash recalibrada"}     # sin puntaje continuo: sin AUC
 AVANCE = "Umbral CoSEn (avance)"
