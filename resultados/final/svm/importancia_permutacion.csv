@@ -1,0 +1,36 @@
+feature,caida_auc,de,grupo
+cosen,0.24871,0.00313,RR
+lee_d3,0.03937,0.00287,wavelet
+lee_d6,0.02913,0.00133,wavelet
+cv,0.02052,0.00031,RR
+lee_d1,0.01787,0.00083,wavelet
+ppr_d3,0.01345,0.00039,wavelet
+ppr_d4,0.01015,0.00022,wavelet
+lee_d4,0.00951,0.00029,wavelet
+sdnn,0.00933,0.00023,RR
+tpr,0.00929,0.00037,RR
+lee_a4,0.00796,0.00047,wavelet
+lee_a3,0.00422,0.00029,wavelet
+lee_a5,0.00252,0.00097,wavelet
+ppr_a5,0.00168,0.00030,wavelet
+lee_d5,0.00096,0.00015,wavelet
+ppr_d6,0.00019,0.00008,wavelet
+lee_a2,-0.00011,0.00010,wavelet
+rmssd,-0.00048,0.00029,RR
+lee_a1,-0.00111,0.00013,wavelet
+media_rr,-0.00112,0.00009,RR
+mad,-0.00129,0.00014,RR
+ppr_a6,-0.00153,0.00027,wavelet
+ppr_d2,-0.00324,0.00007,wavelet
+ppr_a2,-0.00422,0.00005,wavelet
+ppr_a1,-0.00428,0.00006,wavelet
+nrmssd,-0.00445,0.00042,RR
+ppr_d1,-0.00485,0.00018,wavelet
+lee_a6,-0.00557,0.00060,wavelet
+ppr_a3,-0.00629,0.00009,wavelet
+lee_d2,-0.00649,0.00044,wavelet
+shannon,-0.00651,0.00015,RR
+ppr_a4,-0.00693,0.00018,wavelet
+ppr_d5,-0.00776,0.00019,wavelet
+RR (9 juntas),0.33869,0.00536,grupo
+wavelet (24 juntas),0.00747,0.00156,grupo

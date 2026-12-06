@@ -1,0 +1,63 @@
+170870 ventanas; 381 no analizables (sin features RR), se informan aparte; quedan 170489
+1-3. SVM por fold (submuestra de 20000 ventanas de train, grilla de 25 combinaciones, 1 procesos)
+  fold 0 svm              C=2 gamma=0.001953 umbral=-0.108 AUC val=0.965 | test: Se=0.997 Esp=0.876 F1=0.835 AUC=0.973 (207 s)
+  fold 0 svm_sin_wavelet  C=0.5 gamma=0.03125 umbral=+0.072 AUC val=0.972 | test: Se=0.990 Esp=0.889 F1=0.847 AUC=0.965 (131 s)
+  fold 1 svm              C=128 gamma=0.001953 umbral=-0.533 AUC val=0.981 | test: Se=0.837 Esp=0.952 F1=0.842 AUC=0.936 (215 s)
+  fold 1 svm_sin_wavelet  C=32 gamma=0.001953 umbral=-0.180 AUC val=0.975 | test: Se=0.860 Esp=0.951 F1=0.853 AUC=0.973 (112 s)
+  fold 2 svm              C=0.5 gamma=0.03125 umbral=-0.379 AUC val=0.972 | test: Se=0.879 Esp=0.881 F1=0.779 AUC=0.930 (190 s)
+  fold 2 svm_sin_wavelet  C=2 gamma=0.001953 umbral=+0.147 AUC val=0.979 | test: Se=0.811 Esp=0.918 F1=0.783 AUC=0.908 (92 s)
+  fold 3 svm              C=0.5 gamma=0.001953 umbral=+0.118 AUC val=0.961 | test: Se=0.882 Esp=0.983 F1=0.911 AUC=0.988 (203 s)
+  fold 3 svm_sin_wavelet  C=2 gamma=0.007812 umbral=+0.015 AUC val=0.972 | test: Se=0.901 Esp=0.971 F1=0.903 AUC=0.980 (111 s)
+  fold 4 svm              C=0.5 gamma=0.03125 umbral=-0.130 AUC val=0.967 | test: Se=0.991 Esp=0.912 F1=0.873 AUC=0.986 (183 s)
+  fold 4 svm_sin_wavelet  C=0.5 gamma=0.03125 umbral=-0.028 AUC val=0.973 | test: Se=0.974 Esp=0.919 F1=0.872 AUC=0.974 (96 s)
+--- Metricas (media +- DE de los folds; global con todas las ventanas) ---
+  SVM (RR + wavelet)   Se 0.917+-0.072 (global 0.917)  Esp 0.921+-0.046 (global 0.921)  VPP 0.797+-0.100 (global 0.785)  F1 0.848+-0.049 (global 0.846)  AUC 0.963+-0.028 (global 0.952)
+  SVM (solo RR)        Se 0.907+-0.076 (global 0.907)  Esp 0.930+-0.032 (global 0.930)  VPP 0.808+-0.069 (global 0.802)  F1 0.852+-0.044 (global 0.851)  AUC 0.960+-0.029 (global 0.960)
+--- Ablacion: F1 con wavelet menos F1 sin wavelet, por fold ---
+  fold 0: -0.012  fold 1: -0.011  fold 2: -0.004  fold 3: +0.008  fold 4: +0.000
+  La wavelet mejora el F1 en 2 de 5 folds (diferencia media -0.004; AUC +0.003). Wilcoxon pareado por fold: p = 0.438. Con 5 folds el menor p posible es 0,0625, asi que por fold no puede salir significativo; la comparacion con potencia es la por sujeto de evaluar.py (Wilcoxon + Holm).
+4. Curva de aprendizaje
+  validacion fold 1, n =   4988: F1 = 0.832, AUC = 0.962, ajuste 0 s
+  validacion fold 1, n =   9976: F1 = 0.833, AUC = 0.959, ajuste 0 s
+  validacion fold 1, n =  19952: F1 = 0.835, AUC = 0.961, ajuste 2 s
+  validacion fold 1, n =  39834: F1 = 0.833, AUC = 0.955, ajuste 8 s
+  validacion fold 2, n =   4959: F1 = 0.790, AUC = 0.944, ajuste 0 s
+  validacion fold 2, n =   9975: F1 = 0.806, AUC = 0.949, ajuste 1 s
+  validacion fold 2, n =  19950: F1 = 0.815, AUC = 0.945, ajuste 2 s
+  validacion fold 2, n =  39817: F1 = 0.828, AUC = 0.946, ajuste 7 s
+  validacion fold 3, n =   4950: F1 = 0.904, AUC = 0.987, ajuste 0 s
+  validacion fold 3, n =   9955: F1 = 0.891, AUC = 0.982, ajuste 1 s
+  validacion fold 3, n =  19965: F1 = 0.882, AUC = 0.980, ajuste 2 s
+  validacion fold 3, n =  39985: F1 = 0.885, AUC = 0.980, ajuste 11 s
+  validacion fold 4, n =   4950: F1 = 0.858, AUC = 0.985, ajuste 0 s
+  validacion fold 4, n =   9955: F1 = 0.860, AUC = 0.988, ajuste 1 s
+  validacion fold 4, n =  19965: F1 = 0.873, AUC = 0.989, ajuste 2 s
+  validacion fold 4, n =  39819: F1 = 0.872, AUC = 0.990, ajuste 8 s
+--- Interpretacion de la curva de aprendizaje ---
+  n =   5000: F1 0.846 +- 0.048, AUC 0.970 +- 0.020, ajuste 0 s
+  n =  10000: F1 0.847 +- 0.037, AUC 0.970 +- 0.019, ajuste 1 s
+  n =  20000: F1 0.851 +- 0.031, AUC 0.969 +- 0.019, ajuste 2 s
+  n =  40000: F1 0.854 +- 0.028, AUC 0.968 +- 0.021, ajuste 8 s
+  Pasar de 20000 a 40000 ventanas cambia el F1 en +0.003 (DE entre validaciones 0.031) y multiplica el tiempo de ajuste por 3.8.
+5. Importancia por permutacion
+--- Interpretacion de la importancia por permutacion (fold de test 0) ---
+  AUC sin permutar: 0.971
+  cosen     (RR     ): el AUC cae 0.2487 +- 0.0031
+  lee_d3    (wavelet): el AUC cae 0.0394 +- 0.0029
+  lee_d6    (wavelet): el AUC cae 0.0291 +- 0.0013
+  cv        (RR     ): el AUC cae 0.0205 +- 0.0003
+  lee_d1    (wavelet): el AUC cae 0.0179 +- 0.0008
+  ppr_d3    (wavelet): el AUC cae 0.0135 +- 0.0004
+  RR (9 juntas)       : el AUC cae 0.3387 +- 0.0054
+  wavelet (24 juntas) : el AUC cae 0.0075 +- 0.0016
+  Las features muy correlacionadas (ppr_a1, ppr_a2 y ppr_a3 son casi iguales; rmssd, nrmssd y sdnn tambien se parecen) se reparten la importancia: permutar una sola deja a la otra, por eso se informa tambien la caida al permutar cada grupo entero.
+6. Analisis de errores
+--- Interpretacion del analisis de errores ---
+  Error global: 8.0 % con wavelet, 7.6 % sin wavelet.
+  Por ritmo_mayoritario: el mayor error con wavelet es en 'taquicardia_auricular' (93.0 %, n = 814); FA: 8.3 % (sin wavelet 9.3 %); aleteo: 87.1 % (sin wavelet 72.4 %); bigeminia_auricular: 50.6 % (sin wavelet 37.3 %); nodal: 6.9 % (sin wavelet 6.9 %); sinusal: 5.2 % (sin wavelet 4.8 %); taquicardia_auricular: 93.0 % (sin wavelet 89.9 %); taquicardia_auricular_paroxistica: 88.6 % (sin wavelet 27.3 %)
+  Por transicion: el mayor error con wavelet es en 'poca FA (0-50 %)' (34.5 %, n = 475); sin FA (0): 7.8 % (sin wavelet 6.9 %); poca FA (0-50 %): 34.5 % (sin wavelet 39.6 %); mucha FA (50-99 %): 14.8 % (sin wavelet 27.4 %); toda FA (100 %): 8.2 % (sin wavelet 9.0 %)
+  Por rr_validos: el mayor error con wavelet es en '< 90 %' (10.5 %, n = 3139); < 90 %: 10.5 % (sin wavelet 14.5 %); 90-99 %: 9.9 % (sin wavelet 10.8 %); 100 %: 7.8 % (sin wavelet 7.1 %)
+  Al agregar la wavelet se corrigen 3001 ventanas y se rompen 3708 (neto -707). Por ritmo: FA: 1126 corregidas / 718 empeoradas; nodal: 2 corregidas / 2 empeoradas; bigeminia_auricular: 4 corregidas / 15 empeoradas; taquicardia_auricular: 4 corregidas / 29 empeoradas; taquicardia_auricular_paroxistica: 1 corregidas / 28 empeoradas; aleteo: 103 corregidas / 583 empeoradas; sinusal: 1761 corregidas / 2333 empeoradas
+  Falsos positivos (10240): sinusal 64 %, aleteo 28 %, taquicardia_auricular 7 %, bigeminia_auricular 0 %
+  Los 3 sujetos con mas falsos positivos juntan el 37 % de los falsos positivos.
+Listo en 30.0 min. Predicciones en resultados/final/predicciones, tablas en resultados/final/svm, figuras svm_*.png
