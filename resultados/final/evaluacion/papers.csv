@@ -1,0 +1,6 @@
+trabajo,metodo,base,validacion,Se,Esp,VPP,F1,AUC,nota
+Dash et al. (2009),regla de 3 umbrales sobre RR,MIT-BIH AF (ajuste); MIT-BIH Arritmias (prueba),umbrales ajustados en una base y probados en otra,0.944,0.951,,,,"Se/Esp en MIT-BIH AF; en Arritmias 0,902 / 0,912"
+Asgari et al. (2015),SWT + SVM sobre ECG,MIT-BIH AF,2 folds estratificados,0.97,0.971,,,0.995,
+Kennedy et al. (2016),"Random Forest con CoSEn, CV, RMSSD y MAD",bases MIT-BIH de PhysioNet combinadas,entrenamiento y prueba en bases separadas,0.928,0.983,0.921,,,
+Andersen et al. (2019),CNN-LSTM sobre RR,MIT-BIH AF y otras de PhysioNet (89 sujetos),5 folds,0.9898,0.9695,,,,
+"ArNet2 (Tsutsui et al., 2025)",red profunda sobre RR,SHDB-AF (nuestra base),"entrenada con otras bases, probada en SHDB-AF",,,,0.92,,
