@@ -11,6 +11,14 @@ Dash recalibrada,"mixta, etiqueta FA",628,0.3057324840764331
 Dash recalibrada,"mixta, etiqueta no-FA",475,0.3178947368421053
 Dash recalibrada,pura FA,40075,0.11480973175296319
 Dash recalibrada,pura no-FA,129311,0.08671342731863492
+SVM,"mixta, etiqueta FA",628,0.1480891719745223
+SVM,"mixta, etiqueta no-FA",475,0.3452631578947368
+SVM,pura FA,40075,0.0817467248908297
+SVM,pura no-FA,129311,0.07792067186859587
+SVM sin wavelet,"mixta, etiqueta FA",628,0.27388535031847133
+SVM sin wavelet,"mixta, etiqueta no-FA",475,0.3957894736842105
+SVM sin wavelet,pura FA,40075,0.08993137866500311
+SVM sin wavelet,pura no-FA,129311,0.0691201831244055
 CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.16719745222929935
 CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.45052631578947366
 CNN-LSTM (hp de Andersen),pura FA,40075,0.08079850280723644
