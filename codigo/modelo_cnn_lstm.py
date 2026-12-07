@@ -297,6 +297,8 @@ def main():
 
     historial, preds, metr = [], [], []
     for k in folds:
+        torch.manual_seed(SEMILLA)                  # cada fold arranca con la misma semilla que en la búsqueda:
+        rng = np.random.default_rng(SEMILLA)        # mismos sujetos de validación y mismo resultado corra solo o con los demás
         modelo, Zte, es_test, _, _, u_val = entrenar_fold(k, df, X, y, disp, a.max_epocas, historial, rng, hp)
         umbral = u_val if a.umbral == "youden" else float(a.umbral)
         score = predecir(modelo, Zte, disp)
