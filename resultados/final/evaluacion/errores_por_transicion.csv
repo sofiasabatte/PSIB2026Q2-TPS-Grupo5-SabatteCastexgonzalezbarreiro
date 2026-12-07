@@ -19,10 +19,10 @@ SVM sin wavelet,"mixta, etiqueta FA",628,0.27388535031847133
 SVM sin wavelet,"mixta, etiqueta no-FA",475,0.3957894736842105
 SVM sin wavelet,pura FA,40075,0.08993137866500311
 SVM sin wavelet,pura no-FA,129311,0.0691201831244055
-CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.16719745222929935
-CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.45052631578947366
-CNN-LSTM (hp de Andersen),pura FA,40075,0.08079850280723644
-CNN-LSTM (hp de Andersen),pura no-FA,129311,0.0932867273472481
+CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.14968152866242038
+CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.4357894736842105
+CNN-LSTM (hp de Andersen),pura FA,40075,0.08494073611977541
+CNN-LSTM (hp de Andersen),pura no-FA,129311,0.10215681573880026
 CNN-LSTM (búsqueda de hp),"mixta, etiqueta FA",628,0.160828025477707
 CNN-LSTM (búsqueda de hp),"mixta, etiqueta no-FA",475,0.44842105263157894
 CNN-LSTM (búsqueda de hp),pura FA,40075,0.08568933250155958
