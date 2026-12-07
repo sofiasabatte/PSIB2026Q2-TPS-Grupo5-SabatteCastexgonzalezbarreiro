@@ -11,6 +11,8 @@ Por cada fold de test:
     desvío del train del fold;
   - pérdida BCE ponderada por la proporción de clases del train;
   - SGD con Nesterov, parada anticipada sobre la pérdida de validación.
+  - el umbral de decisión se elige con el índice de Youden (Se + Esp - 1) sobre los sujetos de
+    validación, no sobre el test (como Dash y la SVM); con --umbral 0.5 se usa un umbral fijo.
 
 Qué entra: resultados/final/ventanas.csv, folds.csv y secuencias_rr.npz.
 
@@ -23,6 +25,7 @@ Qué sale:
 Cómo correrlo (desde la raíz del repo, con el entorno tp_senales):
   python codigo/modelo_cnn_lstm.py --prueba         # prueba rápida, no escribe resultados
   python codigo/modelo_cnn_lstm.py --folds 0        # solo el fold 0
+  python codigo/modelo_cnn_lstm.py --umbral 0.5     # umbral fijo en 0,5 en lugar de Youden
   python codigo/modelo_cnn_lstm.py                  # los 5 folds
 """
 import argparse
@@ -153,8 +156,18 @@ def auc(score, y):
     return (r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0) if n1 and n0 else float("nan")
 
 
-def metricas(score, y, umbral=0.5):
-    pred = score >= umbral
+def umbral_youden(score, y):
+    """Umbral que maximiza el índice de Youden J = Se + Esp - 1 (Youden, 1950) sobre (score, y).
+    Se predice FA si score >= umbral."""
+    o = np.argsort(-score, kind="stable")
+    ys = y[o].astype(bool)
+    tp, fp = np.cumsum(ys), np.cumsum(~ys)
+    j = tp / max(tp[-1], 1) - fp / max(fp[-1], 1)
+    return float(score[o][int(np.argmax(j))])
+
+
+def metricas(score, y, umbral=0.5, pred=None):
+    pred = (score >= umbral) if pred is None else pred.astype(bool)
     yb = y.astype(bool)
     vp, fn = np.sum(pred & yb), np.sum(~pred & yb)
     fp, vn = np.sum(pred & ~yb), np.sum(~pred & ~yb)
@@ -207,8 +220,9 @@ def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng, hp=None, verbos
                 if verboso: print(f"  parada anticipada en la época {ep} (mejor val {mejor:.4f})")
                 break
     modelo.load_state_dict(mejor_estado)
-    auc_val = auc(predecir(modelo, Xva, disp), yva)
-    return modelo, Z[es_test], es_test, mejor, auc_val
+    s_va = predecir(modelo, Xva, disp)
+    auc_val = auc(s_va, yva)
+    return modelo, Z[es_test], es_test, mejor, auc_val, umbral_youden(s_va, yva)
 
 
 def busqueda(n, folds, df, X, y, disp, max_epocas):
@@ -227,7 +241,7 @@ def busqueda(n, folds, df, X, y, disp, max_epocas):
         for k in folds:
             torch.manual_seed(SEMILLA)
             rng = np.random.default_rng(SEMILLA)
-            _, _, _, l_va, a_va = entrenar_fold(k, df, X, y, disp, max_epocas, [], rng, c, verboso=False)
+            _, _, _, l_va, a_va, _ = entrenar_fold(k, df, X, y, disp, max_epocas, [], rng, c, verboso=False)
             res.append((l_va, a_va))
         fila = dict(config=i, **c, loss_val=np.mean([a for a, _ in res]), auc_val=np.mean([b for _, b in res]))
         filas.append(fila)
@@ -253,6 +267,8 @@ def main():
     ap.add_argument("--max-epocas", type=int, default=MAX_EPOCAS)
     ap.add_argument("--busqueda", type=int, default=0, metavar="N",
                     help="búsqueda aleatoria de hiperparámetros con N configuraciones (elige por validación; no mira el test)")
+    ap.add_argument("--umbral", default="youden",
+                    help='"youden" (por defecto: se elige sobre los sujetos de validación de cada fold) o un número fijo, p. ej. 0.5')
     ap.add_argument("--hp", default=None, help="JSON con hiperparámetros elegidos por la búsqueda")
     a = ap.parse_args()
     hp = dict(HP_PAPER)
@@ -281,20 +297,21 @@ def main():
 
     historial, preds, metr = [], [], []
     for k in folds:
-        modelo, Zte, es_test, _, _ = entrenar_fold(k, df, X, y, disp, a.max_epocas, historial, rng, hp)
+        modelo, Zte, es_test, _, _, u_val = entrenar_fold(k, df, X, y, disp, a.max_epocas, historial, rng, hp)
+        umbral = u_val if a.umbral == "youden" else float(a.umbral)
         score = predecir(modelo, Zte, disp)
         yk = y[es_test]
-        m = metricas(score, yk)
-        metr.append(dict(fold=k, **m))
-        print(f"fold {k}: " + "  ".join(f"{n} {v:.3f}" for n, v in m.items()))
+        m = metricas(score, yk, umbral)
+        metr.append(dict(fold=k, umbral=umbral, **m))
+        print(f"fold {k}: umbral {umbral:.3f}  " + "  ".join(f"{n} {v:.3f}" for n, v in m.items()))
         preds.append(pd.DataFrame({"id_ventana": df.loc[es_test, "id_ventana"].values, "fold": k,
-                                   "y_true": yk.astype(int), "score": score, "y_pred": (score >= 0.5).astype(int)}))
+                                   "y_true": yk.astype(int), "score": score, "y_pred": (score >= umbral).astype(int)}))
         if not a.prueba:
             os.makedirs(DIR_MOD, exist_ok=True)
             torch.save(modelo.state_dict(), os.path.join(DIR_MOD, f"cnn_lstm_fold{k}.pt"))
 
     P = pd.concat(preds, ignore_index=True)
-    metr.append(dict(fold="global", **metricas(P["score"].values, P["y_true"].values.astype(float))))
+    metr.append(dict(fold="global", **metricas(P["score"].values, P["y_true"].values.astype(float), pred=P["y_pred"].values)))
     print("global:", {n: round(float(v), 3) for n, v in metr[-1].items() if n != "fold"})
     if a.prueba:
         print("(prueba: no se escribió ningún archivo)")
