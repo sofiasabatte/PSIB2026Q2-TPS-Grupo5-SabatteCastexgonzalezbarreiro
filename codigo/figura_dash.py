@@ -1,6 +1,4 @@
 """
-RESPONSABLE: Sofi
-
 Qué hace: figura de la línea de base (regla de Dash). Panel izquierdo: cada
 ventana según nrmssd y shannon, por clase, con los umbrales publicados (línea
 punteada) y los recalibrados (línea llena, mediana de los 5 folds). El tercer

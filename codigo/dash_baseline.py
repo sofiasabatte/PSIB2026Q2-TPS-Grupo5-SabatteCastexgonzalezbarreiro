@@ -1,6 +1,4 @@
 """
-RESPONSABLE: Sofi
-
 Qué hace: línea de base del trabajo final, la regla de Dash et al. (2009).
 La regla es binaria (se cumplen o no tres umbrales a la vez), así que se
 reporta un único punto de operación, sin AUC. Por cada fold de test se

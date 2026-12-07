@@ -1,6 +1,4 @@
 """
-RESPONSABLE: Sofi
-
 Qué hace: red CNN-LSTM sobre la serie RR cruda, con la arquitectura de Andersen
 et al. (2019): dos Conv1d, max pooling, LSTM bidireccional, dropout y salida
 sigmoide. Cada ventana entra como una secuencia de 60 RR, sin features. Se
