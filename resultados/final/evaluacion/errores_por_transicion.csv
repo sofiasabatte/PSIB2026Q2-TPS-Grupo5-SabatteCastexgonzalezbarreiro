@@ -1,0 +1,29 @@
+modelo,tipo,n,error
+Umbral CoSEn (avance),"mixta, etiqueta FA",628,0.27070063694267515
+Umbral CoSEn (avance),"mixta, etiqueta no-FA",475,0.27578947368421053
+Umbral CoSEn (avance),pura FA,40075,0.1164316905801622
+Umbral CoSEn (avance),pura no-FA,129311,0.057961039664065704
+Dash publicada,"mixta, etiqueta FA",628,0.3821656050955414
+Dash publicada,"mixta, etiqueta no-FA",475,0.2631578947368421
+Dash publicada,pura FA,40075,0.19952588895820336
+Dash publicada,pura no-FA,129311,0.07756494033763563
+Dash recalibrada,"mixta, etiqueta FA",628,0.3057324840764331
+Dash recalibrada,"mixta, etiqueta no-FA",475,0.3178947368421053
+Dash recalibrada,pura FA,40075,0.11480973175296319
+Dash recalibrada,pura no-FA,129311,0.08671342731863492
+SVM,"mixta, etiqueta FA",628,0.1480891719745223
+SVM,"mixta, etiqueta no-FA",475,0.3452631578947368
+SVM,pura FA,40075,0.0817467248908297
+SVM,pura no-FA,129311,0.07792067186859587
+SVM sin wavelet,"mixta, etiqueta FA",628,0.27388535031847133
+SVM sin wavelet,"mixta, etiqueta no-FA",475,0.3957894736842105
+SVM sin wavelet,pura FA,40075,0.08993137866500311
+SVM sin wavelet,pura no-FA,129311,0.0691201831244055
+CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.16719745222929935
+CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.45052631578947366
+CNN-LSTM (hp de Andersen),pura FA,40075,0.08079850280723644
+CNN-LSTM (hp de Andersen),pura no-FA,129311,0.0932867273472481
+CNN-LSTM (búsqueda de hp),"mixta, etiqueta FA",628,0.160828025477707
+CNN-LSTM (búsqueda de hp),"mixta, etiqueta no-FA",475,0.44842105263157894
+CNN-LSTM (búsqueda de hp),pura FA,40075,0.08568933250155958
+CNN-LSTM (búsqueda de hp),pura no-FA,129311,0.10330134327319408

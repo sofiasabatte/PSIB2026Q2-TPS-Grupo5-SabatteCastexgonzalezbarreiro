@@ -1,0 +1,5 @@
+transicion,n,frac_fa,error_svm,error_svm_sin_wavelet
+sin FA (0),129311,0.0000,0.0779,0.0691
+poca FA (0-50 %),475,0.0000,0.3453,0.3958
+mucha FA (50-99 %),628,1.0000,0.1481,0.2739
+toda FA (100 %),40075,1.0000,0.0817,0.0899

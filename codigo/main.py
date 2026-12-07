@@ -46,7 +46,7 @@ ETAPAS = [
     ("dash",         "dash_baseline.py",   f"{FINAL}/predicciones/dash.csv"),
     ("svm",          "modelo_svm.py",      f"{FINAL}/predicciones/svm.csv"),
     ("cnn_lstm",     "modelo_cnn_lstm.py", f"{FINAL}/predicciones/cnn_lstm.csv"),
-    ("evaluar",      "evaluar.py",         f"{FINAL}/metricas.csv"),
+    ("evaluar",      "evaluar.py",         f"{FINAL}/evaluacion/metricas.csv"),
 ]
 NOMBRES = [e[0] for e in ETAPAS]
 
