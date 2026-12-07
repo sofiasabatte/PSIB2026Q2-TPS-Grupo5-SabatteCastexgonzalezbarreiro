@@ -278,6 +278,42 @@ def figura_errores(por_ritmo, trans, fc, nombres):
     plt.close(fig)
 
 
+GRUPOS_MATRICES = {"dash": ["Dash publicada", "Dash recalibrada"],
+                   "svm": ["SVM", "SVM sin wavelet"],
+                   "cnn": ["CNN-LSTM (hp de Andersen)", "CNN-LSTM (búsqueda de hp)"],
+                   "cosen": ["Umbral CoSEn (avance)"],
+                   "todas": ["Umbral CoSEn (avance)", "Dash publicada", "Dash recalibrada", "SVM", "SVM sin wavelet",
+                             "CNN-LSTM (hp de Andersen)", "CNN-LSTM (búsqueda de hp)"]}
+
+
+def matrices_presentacion(conf):
+    """Matrices de confusión globales con letra grande, una figura por parte de la presentación."""
+    plt.rcParams.update({"font.size": 22})
+    for clave, nombres in GRUPOS_MATRICES.items():
+        nombres = [m for m in nombres if m in set(conf.modelo)]
+        if not nombres:
+            continue
+        ncol = min(4, len(nombres)); nfil = int(np.ceil(len(nombres) / ncol))
+        fig, ax = plt.subplots(nfil, ncol, figsize=(7.5 * ncol, 7 * nfil), squeeze=False)
+        for a in ax.flat[len(nombres):]:
+            a.axis("off")
+        for a, m in zip(ax.flat, nombres):
+            r = conf[(conf.modelo == m) & (conf.fold == "global")].iloc[0]
+            cm = np.array([[r.TN, r.FP], [r.FN, r.TP]])
+            pct = cm / cm.sum(axis=1, keepdims=True)
+            a.imshow(pct, cmap="Blues", vmin=0, vmax=1)
+            for i in range(2):
+                for j in range(2):
+                    a.text(j, i, f"{cm[i, j]:,}".replace(",", ".") + f"\n({pct[i, j]:.0%})", ha="center", va="center",
+                           color="white" if pct[i, j] > 0.5 else "black", fontsize=26)
+            a.set(xticks=[0, 1], yticks=[0, 1], xticklabels=["no-FA", "FA"], yticklabels=["no-FA", "FA"],
+                  xlabel="predicho", ylabel="real", title=f"{m}\nF1 {r.F1:.2f}")
+        fig.tight_layout()
+        fig.savefig(os.path.join(FIG, f"evaluacion_matrices_{clave}_presentacion.png"), dpi=120)
+        plt.close(fig)
+    plt.rcParams.update(plt.rcParamsDefault)
+
+
 def figuras_presentacion(conf, por_ritmo, fc, d, pred, score, nombres, score_dash):
     """Versiones con letra grande para las diapositivas 24 a 26 (se leen desde el fondo del aula)."""
     plt.rcParams.update({"font.size": 20})
@@ -371,6 +407,7 @@ def main():
     suj.to_csv(os.path.join(SALIDA, "errores_por_sujeto.csv"), index=False)
     figura_errores(por_ritmo, trans, fc, nombres)
     figuras_presentacion(conf, por_ritmo, fc, d, pred, score, nombres, puntaje_dash(d))
+    matrices_presentacion(conf)
     print("\nPredicho FA por ritmo:\n" + por_ritmo.pivot(index="ritmo", columns="modelo", values="pred_FA")[nombres].round(3).to_string())
     print("\nFracción de los FP por ritmo:\n" + por_ritmo.pivot(index="ritmo", columns="modelo", values="frac_de_los_FP")[nombres].round(3).to_string())
     print("\nError por tipo de ventana:\n" + trans.pivot(index="tipo", columns="modelo", values="error")[nombres].round(3).to_string())
