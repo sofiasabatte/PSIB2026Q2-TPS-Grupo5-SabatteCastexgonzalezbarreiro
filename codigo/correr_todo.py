@@ -1,9 +1,3 @@
-# =============================================================================
-# RESPONSABLE: Juani
-# Hecho (Juani, avance):
-#   [x] Correr con los 98 registros y revisar resultados/logs/ si alguno falla.
-#   [x] Subir al repo los CSV resumen y las figuras que vayan al informe.
-# =============================================================================
 # Corre las etapas 2 a 8 para los registros elegidos.
 #
 # Las etapas 2 a 6 se hacen registro por registro, y se corren N_PROCESOS

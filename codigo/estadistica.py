@@ -1,5 +1,4 @@
 # =============================================================================
-# RESPONSABLE: Sofi
 # ETAPA 9a: comparacion FA vs no-FA por caracteristica
 #
 # Que hace:

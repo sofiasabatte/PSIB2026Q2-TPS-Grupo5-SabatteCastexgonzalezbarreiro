@@ -1,5 +1,4 @@
 # =============================================================================
-# RESPONSABLE: Juani
 # ETAPA 9b: curva ROC, umbral train/test y F1 de la deteccion de FA
 #
 # Que hace:

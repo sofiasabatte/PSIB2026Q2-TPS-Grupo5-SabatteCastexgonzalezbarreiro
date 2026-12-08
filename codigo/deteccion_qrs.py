@@ -1,9 +1,3 @@
-# =============================================================================
-# RESPONSABLE: Juani
-# Hecho (Juani, avance):
-#   [x] Revisar validacion_qrs.csv de los 98 registros; mirar qrs_<reg>.png de
-#       los que tengan Se o VPP mas bajas.
-# =============================================================================
 # ETAPA 5: deteccion de QRS (Pan-Tompkins) y validacion
 #
 # Que hace:

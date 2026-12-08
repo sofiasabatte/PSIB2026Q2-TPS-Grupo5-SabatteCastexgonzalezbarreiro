@@ -1,5 +1,4 @@
 # =============================================================================
-# RESPONSABLE: Juani
 # ETAPA 5 (figura): Se y VPP de Pan-Tompkins por registro
 #
 # Que hace: lee resultados/validacion_qrs.csv (lo genera deteccion_qrs.py) y
