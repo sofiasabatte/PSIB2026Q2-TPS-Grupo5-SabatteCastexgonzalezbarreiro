@@ -10,9 +10,10 @@
 #   4. features_hrv     features HRV por ventana              (codigo/features_hrv.py)
 #   5. wavelet          SWT sobre el ECG (Asgari 2015)        (codigo/wavelet_ecg.py)
 #   6. dash             linea de base: regla de Dash          (codigo/dash_baseline.py)
-#   7. svm              Modelo 1: SVM RBF                     (codigo/modelo_svm.py)
-#   8. cnn_lstm         Modelo 2: CNN-LSTM (Andersen 2019)    (codigo/modelo_cnn_lstm.py)
-#   9. evaluar          metricas y comparacion de modelos     (codigo/evaluar.py)
+#   7. grilla_hsu       SVM, etapa 1 de Hsu: grilla completa   (codigo/grilla_hsu_subconjunto.py)
+#   8. svm              Modelo 1: SVM RBF, etapa 2 de Hsu     (codigo/modelo_svm.py --completo --hsu)
+#   9. cnn_lstm         Modelo 2: CNN-LSTM (Andersen 2019)    (codigo/modelo_cnn_lstm.py)
+#  10. evaluar          metricas y comparacion de modelos     (codigo/evaluar.py)
 #
 # Cada etapa se saltea si su salida ya existe (para no repetir calculos largos,
 # como el pipeline del ECG, que tarda entre 25 y 50 min). Con --forzar se
@@ -35,7 +36,7 @@ import time
 CODIGO = os.path.dirname(os.path.abspath(__file__))
 FINAL = os.path.join("resultados", "final")
 
-# (nombre, script, salida que indica que la etapa ya esta hecha)
+# (nombre, script, salida que indica que la etapa ya esta hecha[, argumentos del script])
 ETAPAS = [
     ("seleccion",    "seleccion.py",       "resultados/registros_anotados.csv"),
     ("pipeline_rr",  "correr_todo.py",     "resultados/rr"),
@@ -44,10 +45,12 @@ ETAPAS = [
     ("features_hrv", "features_hrv.py",    f"{FINAL}/features_hrv.csv"),
     ("wavelet",      "wavelet_ecg.py",     f"{FINAL}/features_wavelet.csv"),
     ("dash",         "dash_baseline.py",   f"{FINAL}/predicciones/dash.csv"),
-    ("svm",          "modelo_svm.py",      f"{FINAL}/predicciones/svm.csv"),
+    ("grilla_hsu",   "grilla_hsu_subconjunto.py", f"{FINAL}/svm/grilla_hsu_subconjunto.csv"),
+    ("svm",          "modelo_svm.py",      f"{FINAL}/predicciones/svm.csv", ["--completo", "--hsu"]),
     ("cnn_lstm",     "modelo_cnn_lstm.py", f"{FINAL}/predicciones/cnn_lstm.csv"),
     ("evaluar",      "evaluar.py",         f"{FINAL}/evaluacion/metricas.csv"),
 ]
+ETAPAS = [e if len(e) == 4 else (*e, []) for e in ETAPAS]
 NOMBRES = [e[0] for e in ETAPAS]
 
 
@@ -64,7 +67,7 @@ def estado(nombre, script, salida):
     return "hecha" if hecha(salida) else "pendiente"
 
 
-def correr(nombre, script, salida, forzar):
+def correr(nombre, script, salida, args_script, forzar):
     est = estado(nombre, script, salida)
     if est == "falta el script":
         print(f"[{nombre}] {script} todavia no existe: se saltea")
@@ -73,9 +76,9 @@ def correr(nombre, script, salida, forzar):
         print(f"[{nombre}] ya hecha ({salida}): se saltea (usar --forzar para rehacer)")
         return True
 
-    print(f"\n===== [{nombre}] python codigo/{script} =====")
+    print(f"\n===== [{nombre}] python codigo/{script} {' '.join(args_script)} =====")
     t0 = time.time()
-    r = subprocess.run([sys.executable, os.path.join(CODIGO, script)])
+    r = subprocess.run([sys.executable, os.path.join(CODIGO, script)] + args_script)
     dt = (time.time() - t0) / 60
     if r.returncode != 0:
         print(f"[{nombre}] ERROR (codigo {r.returncode}) tras {dt:.1f} min")
@@ -93,8 +96,8 @@ def main():
     args = p.parse_args()
 
     if args.listar:
-        for nombre, script, salida in ETAPAS:
-            print(f"  {nombre:<13} {script:<20} {estado(nombre, script, salida)}")
+        for nombre, script, salida, _ in ETAPAS:
+            print(f"  {nombre:<13} {script:<27} {estado(nombre, script, salida)}")
         return
 
     etapas = ETAPAS
@@ -105,9 +108,9 @@ def main():
 
     os.makedirs(os.path.join(FINAL, "predicciones"), exist_ok=True)
     t0 = time.time()
-    for nombre, script, salida in etapas:
+    for nombre, script, salida, args_script in etapas:
         # con --solo se fuerza esa etapa: si se pide explicitamente, es para correrla
-        if not correr(nombre, script, salida, args.forzar or bool(args.solo)):
+        if not correr(nombre, script, salida, args_script, args.forzar or bool(args.solo)):
             print("\nSe corta aca: las etapas siguientes dependen de esta.")
             sys.exit(1)
     print(f"\nTodo listo en {(time.time() - t0) / 60:.1f} min.")
