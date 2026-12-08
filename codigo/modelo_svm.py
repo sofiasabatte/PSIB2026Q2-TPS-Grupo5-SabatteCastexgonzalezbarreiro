@@ -71,6 +71,7 @@ FIG = os.path.join(FINAL, "figuras")
 
 SEMILLA = 42                                   # plan del grupo: solo reproducibilidad
 PRUEBA = "--prueba" in sys.argv
+COMPLETO = "--completo" in sys.argv          # sin submuestra: todas las ventanas de train de cada fold
 N_SUBMUESTRA = 5000 if PRUEBA else 20000       # ventanas de train por fold (ver curva de aprendizaje)
 TAMANOS_CURVA = [2000, 5000] if PRUEBA else [5000, 10000, 20000, 40000]
 # Grilla exponencial (Hsu, Chang y Lin 2003, sec. 3.2), acotada alrededor de gamma = 1/n_features
@@ -181,7 +182,8 @@ def entrenar_todo(d):
     preds = {m: [] for m in MODELOS}
     hps, mods = [], {}
     for k in folds:
-        idx_sub = submuestra(d[d["fold"] != k], N_SUBMUESTRA, SEMILLA + k)
+        idx_sub = (d.index[d["fold"] != k] if COMPLETO
+                   else submuestra(d[d["fold"] != k], N_SUBMUESTRA, SEMILLA + k))
         for m, cols in MODELOS.items():
             t0 = time.time()
             pred, hp, modelo = entrenar_fold(d, k, cols, idx_sub)
@@ -440,7 +442,8 @@ def main():
     os.makedirs(SAL, exist_ok=True); os.makedirs(FIG, exist_ok=True)
     t0 = time.time()
     d = cargar()
-    print(f"\n1-3. SVM por fold (submuestra de {N_SUBMUESTRA} ventanas de train, grilla de "
+    datos = "todas las ventanas de train" if COMPLETO else f"submuestra de {N_SUBMUESTRA} ventanas de train"
+    print(f"\n1-3. SVM por fold ({datos}, grilla de "
           f"{len(GRILLA['svc__C']) * len(GRILLA['svc__gamma'])} combinaciones, {N_JOBS} procesos)")
     preds, hps, mods = entrenar_todo(d)
     t, _ = resumen_ablacion(preds)
