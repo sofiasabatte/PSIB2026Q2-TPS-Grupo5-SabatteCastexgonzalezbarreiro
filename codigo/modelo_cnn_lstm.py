@@ -1,16 +1,16 @@
 """
 Qué hace: red CNN-LSTM sobre la serie RR cruda, con la arquitectura de Andersen
-et al. (2019): dos Conv1d, max pooling, LSTM bidireccional, dropout y salida
-sigmoide. Cada ventana entra como una secuencia de 60 RR, sin features. Se
+et al. (2019): dos Conv1d, max pooling, LSTM bidireccional (con dropout a su entrada, como
+en el paper) y salida sigmoide. Las convoluciones usan zero padding. Cada ventana entra como una secuencia de 60 RR, sin features. Se
 entrena y evalúa con los mismos 5 folds por sujeto que los otros modelos.
 
 Por cada fold de test:
   - el resto de los folds es train; de ahí se separan, por sujeto, el 15 % de
-    los sujetos como validación para el early stopping;
+    los sujetos como validación para elegir el umbral de Youden (ya no hay parada anticipada);
   - los RR se recortan a [RR_MIN, RR_MAX] y se estandarizan con la media y el
     desvío del train del fold;
-  - pérdida BCE ponderada por la proporción de clases del train;
-  - SGD con Nesterov, parada anticipada sobre la pérdida de validación.
+  - pérdida BCE sin ponderar, como el paper (ec. 9);
+  - SGD con Nesterov, 50 épocas fijas por fold, como el paper; se usa el modelo de la última época.
   - el umbral de decisión se elige con el índice de Youden (Se + Esp - 1) sobre los sujetos de
     validación, no sobre el test (como Dash y la SVM); con --umbral 0.5 se usa un umbral fijo.
 
@@ -20,7 +20,7 @@ Qué sale:
   resultados/final/predicciones/cnn_lstm.csv   id_ventana, fold, y_true, score, y_pred
   resultados/final/cnn_lstm_historial.csv      pérdida de train y de validación por época
   resultados/final/cnn_lstm_metricas.csv       Se, Esp, VPP, F1, AUC y exactitud por fold y global
-  resultados/final/modelos/cnn_lstm_fold<k>.pt pesos del mejor modelo de cada fold
+  resultados/final/modelos/cnn_lstm_fold<k>.pt pesos del modelo de la última época de cada fold
 
 Cómo correrlo (desde la raíz del repo, con el entorno tp_senales):
   python codigo/modelo_cnn_lstm.py --prueba         # prueba rápida, no escribe resultados
@@ -45,9 +45,10 @@ DIR = os.path.join("resultados", "final")
 DIR_PRED = os.path.join(DIR, "predicciones")
 DIR_MOD = os.path.join(DIR, "modelos")
 
-# Hiperparámetros de Andersen et al. (2019); la paciencia y la fracción de validación son nuestras.
+# Hiperparámetros de Andersen et al. (2019); la fracción de validación es nuestra.
 MOMENTUM = 0.99
-# Valores de Andersen et al. (2019); la búsqueda de hiperparámetros parte de acá.
+# Valores de Andersen et al. (2019) salvo el lote de 256, que es decisión nuestra (el paper no informa el lote de
+# entrenamiento); la búsqueda de hiperparámetros parte de acá.
 HP_PAPER = dict(lr=0.0013, wd=1.7e-5, dropout=0.2, f1=60, f2=80, k1=5, k2=3, unidades=100, lote=256)
 ENTEROS = ("f1", "f2", "k1", "k2", "unidades", "lote")
 # Espacio de búsqueda (búsqueda aleatoria, se elige por la pérdida de validación)
@@ -56,7 +57,7 @@ ESPACIO = dict(lr=[0.0003, 0.0013, 0.003, 0.01, 0.03], wd=[0.0, 1.7e-5, 1e-4, 1e
                dropout=[0.0, 0.2, 0.4, 0.5], f1=[16, 32, 60, 100], f2=[32, 48, 80, 128],
                k1=[3, 5, 7, 9], k2=[3, 5, 7], unidades=[32, 50, 100, 150, 200], lote=[128, 256, 512])
 MAX_EPOCAS = 50
-PACIENCIA = 5
+PACIENCIA = None          # None: 50 épocas fijas, como el paper (sin parada anticipada)
 FRAC_VAL = 0.15          # fracción de sujetos de train que se reserva para validación
 RR_MIN, RR_MAX = 0.2, 2.5    # s; recorte de los RR extremos (hay ventanas con RR de hasta 1211 s)
 SEMILLA = 0
@@ -69,8 +70,8 @@ class CnnLstm(nn.Module):
         super().__init__()
         hp = {**HP_PAPER, **(hp or {})}
         hp = {k: (int(v) if k in ENTEROS else v) for k, v in hp.items()}
-        self.conv1 = nn.Conv1d(1, hp["f1"], kernel_size=hp["k1"])
-        self.conv2 = nn.Conv1d(hp["f1"], hp["f2"], kernel_size=hp["k2"])
+        self.conv1 = nn.Conv1d(1, hp["f1"], kernel_size=hp["k1"], padding=hp["k1"] // 2)
+        self.conv2 = nn.Conv1d(hp["f1"], hp["f2"], kernel_size=hp["k2"], padding=hp["k2"] // 2)
         self.pool = nn.MaxPool1d(2)
         self.lstm = nn.LSTM(hp["f2"], hp["unidades"], batch_first=True, bidirectional=True)
         self.drop = nn.Dropout(hp["dropout"])
@@ -78,13 +79,13 @@ class CnnLstm(nn.Module):
 
     def forward(self, x):                      # x: (lote, 60)
         h = x.unsqueeze(1)                     # (lote, 1, 60)
-        h = torch.relu(self.conv1(h))          # (lote, 60, 56)
-        h = torch.relu(self.conv2(h))          # (lote, 80, 54)
-        h = self.pool(h)                       # (lote, 80, 27)
-        h = h.transpose(1, 2)                  # (lote, 27, 80)
-        _, (hn, _) = self.lstm(h)              # hn: (2, lote, 100), último paso de cada sentido
+        h = torch.relu(self.conv1(h))          # (lote, 60, 60)
+        h = torch.relu(self.conv2(h))          # (lote, 80, 60)
+        h = self.pool(h)                       # (lote, 80, 30)
+        h = h.transpose(1, 2)                  # (lote, 30, 80)
+        _, (hn, _) = self.lstm(self.drop(h))   # dropout a la entrada de la LSTM (Andersen 2019, sec. 4); hn: (2, lote, 100)
         h = torch.cat([hn[0], hn[1]], dim=1)   # (lote, 200)
-        return self.salida(self.drop(h)).squeeze(1)
+        return self.salida(h).squeeze(1)
 
 
 def dispositivo(forzar_cpu):
@@ -192,8 +193,7 @@ def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng, hp=None, verbos
           f"test {es_test.sum()} | mu {mu:.3f} s, sd {sd:.3f} s")
 
     modelo = CnnLstm(hp).to(disp)
-    pos_peso = torch.tensor((1 - ytr.mean()) / ytr.mean(), dtype=torch.float32, device=disp)
-    crit = nn.BCEWithLogitsLoss(pos_weight=pos_peso)
+    crit = nn.BCEWithLogitsLoss()          # entropía cruzada binaria, como el paper (ec. 9)
     opt = torch.optim.SGD(modelo.parameters(), lr=hp["lr"], momentum=MOMENTUM, nesterov=True,
                           weight_decay=hp["wd"])
     mejor, mejor_estado, sin_mejora = float("inf"), None, 0
@@ -212,6 +212,9 @@ def entrenar_fold(k, df, X, y, disp, max_epocas, historial, rng, hp=None, verbos
         l_tr, l_va = tot / n, perdida_media(modelo, Xva, yva, crit, disp)
         historial.append(dict(fold=k, epoca=ep, loss_train=l_tr, loss_val=l_va))
         if verboso: print(f"  época {ep:2d}  train {l_tr:.4f}  val {l_va:.4f}  ({time.time() - t0:.0f} s)")
+        if PACIENCIA is None:                  # como el paper: 50 épocas fijas, queda el modelo de la última
+            mejor, mejor_estado = l_va, copy.deepcopy(modelo.state_dict())
+            continue
         if l_va < mejor - 1e-4:
             mejor, mejor_estado, sin_mejora = l_va, copy.deepcopy(modelo.state_dict()), 0
         else:
