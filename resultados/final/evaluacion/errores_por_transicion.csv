@@ -11,19 +11,19 @@ Dash recalibrada,"mixta, etiqueta FA",628,0.3057324840764331
 Dash recalibrada,"mixta, etiqueta no-FA",475,0.3178947368421053
 Dash recalibrada,pura FA,40075,0.11480973175296319
 Dash recalibrada,pura no-FA,129311,0.08671342731863492
-SVM,"mixta, etiqueta FA",628,0.1480891719745223
-SVM,"mixta, etiqueta no-FA",475,0.3452631578947368
-SVM,pura FA,40075,0.0817467248908297
-SVM,pura no-FA,129311,0.07792067186859587
-SVM sin wavelet,"mixta, etiqueta FA",628,0.27388535031847133
-SVM sin wavelet,"mixta, etiqueta no-FA",475,0.3957894736842105
-SVM sin wavelet,pura FA,40075,0.08993137866500311
-SVM sin wavelet,pura no-FA,129311,0.0691201831244055
-CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.14968152866242038
-CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.4357894736842105
-CNN-LSTM (hp de Andersen),pura FA,40075,0.08494073611977541
-CNN-LSTM (hp de Andersen),pura no-FA,129311,0.10215681573880026
-CNN-LSTM (búsqueda de hp),"mixta, etiqueta FA",628,0.160828025477707
-CNN-LSTM (búsqueda de hp),"mixta, etiqueta no-FA",475,0.44842105263157894
-CNN-LSTM (búsqueda de hp),pura FA,40075,0.08568933250155958
-CNN-LSTM (búsqueda de hp),pura no-FA,129311,0.10330134327319408
+SVM,"mixta, etiqueta FA",628,0.16719745222929935
+SVM,"mixta, etiqueta no-FA",475,0.35789473684210527
+SVM,pura FA,40075,0.08551466001247661
+SVM,pura no-FA,129311,0.08233638282899367
+SVM sin wavelet,"mixta, etiqueta FA",628,0.22452229299363058
+SVM sin wavelet,"mixta, etiqueta no-FA",475,0.37894736842105264
+SVM sin wavelet,pura FA,40075,0.09305053025577043
+SVM sin wavelet,pura no-FA,129311,0.06823858759115621
+CNN-LSTM (hp de Andersen),"mixta, etiqueta FA",628,0.14331210191082802
+CNN-LSTM (hp de Andersen),"mixta, etiqueta no-FA",475,0.43157894736842106
+CNN-LSTM (hp de Andersen),pura FA,40075,0.08109794135995009
+CNN-LSTM (hp de Andersen),pura no-FA,129311,0.08138518764838258
+CNN-LSTM (búsqueda de hp),"mixta, etiqueta FA",628,0.16878980891719744
+CNN-LSTM (búsqueda de hp),"mixta, etiqueta no-FA",475,0.4336842105263158
+CNN-LSTM (búsqueda de hp),pura FA,40075,0.07970056144728634
+CNN-LSTM (búsqueda de hp),pura no-FA,129311,0.07207430149020579
