@@ -42,6 +42,7 @@
 # Como correrlo (desde la carpeta principal del repo):
 #   python codigo/modelo_svm.py            # todo (~20-40 min segun la compu)
 #   python codigo/modelo_svm.py --prueba   # 2 folds, submuestra y grilla chicas, para probar
+#   python codigo/modelo_svm.py --completo --hsu   # final: todo el train, etapa 2 de Hsu (antes: grilla_hsu_subconjunto.py)
 
 import os
 import sys
@@ -72,6 +73,7 @@ FIG = os.path.join(FINAL, "figuras")
 SEMILLA = 42                                   # plan del grupo: solo reproducibilidad
 PRUEBA = "--prueba" in sys.argv
 COMPLETO = "--completo" in sys.argv          # sin submuestra: todas las ventanas de train de cada fold
+HSU = "--hsu" in sys.argv                    # etapa 2 de Hsu: region de 3 x 3 alrededor del optimo de la grilla completa
 N_SUBMUESTRA = 5000 if PRUEBA else 20000       # ventanas de train por fold (ver curva de aprendizaje)
 TAMANOS_CURVA = [2000, 5000] if PRUEBA else [5000, 10000, 20000, 40000]
 # Grilla exponencial (Hsu, Chang y Lin 2003, sec. 3.2), acotada alrededor de gamma = 1/n_features
@@ -126,6 +128,20 @@ def submuestra(tr, n_total, semilla):
     return np.array(sorted(elegidos))
 
 
+def grilla_hsu(k, m):
+    """Etapa 2 del procedimiento de Hsu, Chang y Lin (2003, sec. 3.2) para conjuntos grandes: busqueda
+    solo en la mejor region con todo el entrenamiento. La region es de 3 x 3 alrededor del mejor (C, gamma)
+    de la grilla completa sobre un subconjunto al azar (etapa 1, grilla_hsu_subconjunto.py), con el mismo
+    paso de 2^2 de esa grilla."""
+    g = pd.read_csv(os.path.join(SAL, "grilla_hsu_subconjunto.csv"))
+    f = g[(g["fold"] == k) & (g["modelo"] == m)]
+    if f.empty:
+        raise SystemExit("falta grilla_hsu_subconjunto.csv: correr antes codigo/grilla_hsu_subconjunto.py")
+    mejor = f.loc[f["auc_validacion"].idxmax()]
+    return {"svc__C": [mejor["C"] * 4.0 ** j for j in (-1, 0, 1)],
+            "svc__gamma": [mejor["gamma"] * 4.0 ** j for j in (-1, 0, 1)]}
+
+
 def pipeline(C=1.0, gamma="scale"):
     return Pipeline([("escala", StandardScaler()),
                      ("svc", SVC(kernel="rbf", C=C, gamma=gamma, class_weight="balanced", cache_size=1000))])
@@ -154,13 +170,13 @@ def metricas(y, p, s=None):
 # 2 y 3. Entrenamiento por fold, con y sin wavelet
 # ---------------------------------------------------------------------------
 
-def entrenar_fold(d, k, cols, idx_sub):
+def entrenar_fold(d, k, cols, idx_sub, grilla=None):
     """Elige C y gamma y el umbral en train (validacion interna por sujeto), entrena y
     predice el fold de test k."""
     sub = d.loc[idx_sub]
     X, y, g = sub[cols].values, sub["y"].values, sub["sujeto"].values
     interna = GroupKFold(n_splits=3)
-    busq = GridSearchCV(pipeline(), GRILLA, scoring="roc_auc", cv=interna, n_jobs=N_JOBS)
+    busq = GridSearchCV(pipeline(), grilla or GRILLA, scoring="roc_auc", cv=interna, n_jobs=N_JOBS)
     busq.fit(X, y, groups=g)
     C, gamma = busq.best_params_["svc__C"], busq.best_params_["svc__gamma"]
     s_val = cross_val_predict(pipeline(C, gamma), X, y, groups=g, cv=interna,
@@ -186,7 +202,7 @@ def entrenar_todo(d):
                    else submuestra(d[d["fold"] != k], N_SUBMUESTRA, SEMILLA + k))
         for m, cols in MODELOS.items():
             t0 = time.time()
-            pred, hp, modelo = entrenar_fold(d, k, cols, idx_sub)
+            pred, hp, modelo = entrenar_fold(d, k, cols, idx_sub, grilla_hsu(k, m) if HSU else None)
             preds[m].append(pred); hps.append(dict(modelo=m, **hp)); mods[(m, k)] = modelo
             met = metricas(pred.y_true, pred.y_pred, pred.score)
             print(f"  fold {k} {m:16s} C={hp['C']:g} gamma={hp['gamma']:.4g} umbral={hp['umbral']:+.3f} "
@@ -443,8 +459,9 @@ def main():
     t0 = time.time()
     d = cargar()
     datos = "todas las ventanas de train" if COMPLETO else f"submuestra de {N_SUBMUESTRA} ventanas de train"
-    print(f"\n1-3. SVM por fold ({datos}, grilla de "
-          f"{len(GRILLA['svc__C']) * len(GRILLA['svc__gamma'])} combinaciones, {N_JOBS} procesos)")
+    grilla_txt = ("region de 3 x 3 alrededor del optimo de la grilla de Hsu de cada fold" if HSU else
+                  f"grilla de {len(GRILLA['svc__C']) * len(GRILLA['svc__gamma'])} combinaciones")
+    print(f"\n1-3. SVM por fold ({datos}, {grilla_txt}, {N_JOBS} procesos)")
     preds, hps, mods = entrenar_todo(d)
     t, _ = resumen_ablacion(preds)
     figura_ablacion(t)

@@ -1,8 +1,8 @@
 ritmo_mayoritario,n,frac_fa,error_svm,error_svm_sin_wavelet
-FA,40717,0.9997,0.0870,0.0953
-aleteo,3265,0.0000,0.8521,0.7590
-bigeminia_auricular,83,0.0000,0.5060,0.3253
+FA,40717,0.9997,0.0873,0.0955
+aleteo,3265,0.0000,0.8812,0.7522
+bigeminia_auricular,83,0.0000,0.4578,0.3253
 nodal,29,0.0000,0.0690,0.0690
-sinusal,125537,0.0000,0.0573,0.0459
-taquicardia_auricular,814,0.0000,0.9152,0.8894
-taquicardia_auricular_paroxistica,44,0.0000,0.9773,0.1364
+sinusal,125537,0.0000,0.0527,0.0471
+taquicardia_auricular,814,0.0000,0.9152,0.9091
+taquicardia_auricular_paroxistica,44,0.0000,0.8864,0.1364

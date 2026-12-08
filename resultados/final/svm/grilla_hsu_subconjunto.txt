@@ -1,0 +1,14 @@
+170870 ventanas; 381 no analizables (sin features RR), se informan aparte; quedan 170489
+13 procesos; grilla de Hsu: 11 x 10 = 110 combinaciones; subconjunto de 20000 ventanas
+fold 0 svm              mejor C=2^1 gamma=2^-9 AUC=0.9655 | mejor dentro de la region de modelo_svm: AUC=0.9655 | DENTRO de la region (100 s)
+fold 0 svm_sin_wavelet  mejor C=2^-1 gamma=2^-5 AUC=0.9715 | mejor dentro de la region de modelo_svm: AUC=0.9715 | DENTRO de la region (113 s)
+fold 1 svm              mejor C=2^11 gamma=2^-11 AUC=0.9810 | mejor dentro de la region de modelo_svm: AUC=0.9808 | FUERA de la region (91 s)
+fold 1 svm_sin_wavelet  mejor C=2^13 gamma=2^-13 AUC=0.9754 | mejor dentro de la region de modelo_svm: AUC=0.9749 | FUERA de la region (94 s)
+fold 2 svm              mejor C=2^-1 gamma=2^-5 AUC=0.9722 | mejor dentro de la region de modelo_svm: AUC=0.9722 | DENTRO de la region (92 s)
+fold 2 svm_sin_wavelet  mejor C=2^5 gamma=2^-11 AUC=0.9792 | mejor dentro de la region de modelo_svm: AUC=0.9788 | FUERA de la region (78 s)
+fold 3 svm              mejor C=2^5 gamma=2^-15 AUC=0.9642 | mejor dentro de la region de modelo_svm: AUC=0.9609 | FUERA de la region (95 s)
+fold 3 svm_sin_wavelet  mejor C=2^-3 gamma=2^-5 AUC=0.9722 | mejor dentro de la region de modelo_svm: AUC=0.9721 | FUERA de la region (100 s)
+fold 4 svm              mejor C=2^-5 gamma=2^-5 AUC=0.9697 | mejor dentro de la region de modelo_svm: AUC=0.9672 | FUERA de la region (95 s)
+fold 4 svm_sin_wavelet  mejor C=2^-5 gamma=2^-3 AUC=0.9754 | mejor dentro de la region de modelo_svm: AUC=0.9727 | FUERA de la region (88 s)
+
+Listo en 15.8 min. Tabla en resultados/final/svm/grilla_hsu_subconjunto.csv
